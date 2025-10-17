@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HYDRA+ - Smart Water Bottle Monitor</title>
+    <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px 0;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .app-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin: 0;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 14px;
+            opacity: 0.8;
+            margin: 5px 0 0 0;
+        }
+
+        .status-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #4ade80;
+            margin-right: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .water-level-container {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .bottle-visual {
+            width: 120px;
+            height: 200px;
+            margin: 0 auto 20px;
+            position: relative;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px 15px 25px 25px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            overflow: hidden;
+        }
+
+        .water-fill {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 75%;
+            background: linear-gradient(180deg, #60a5fa 0%, #3b82f6 100%);
+            border-radius: 0 0 20px 20px;
+            transition: height 0.5s ease;
+            animation: waterWave 3s ease-in-out infinite;
+        }
+
+        @keyframes waterWave {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .bottle-cap {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 10px 10px 0 0;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .metric-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .metric-value {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .purity-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .purity-fill {
+            height: 100%;
+            width: 92%;
+            background: linear-gradient(90deg, #10b981 0%, #34d399 100%);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-primary {
+            background: rgba(59, 130, 246, 0.8);
+            color: white;
+            border: 1px solid rgba(59, 130, 246, 0.5);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .recent-activity {
+            margin-top: 25px;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .activity-time {
+            font-size: 12px;
+            opacity: 0.7;
+            margin-left: auto;
+        }
+
+        .daily-goal {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+        }
+
+        .goal-progress {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .goal-fill {
+            height: 100%;
+            width: 68%;
+            background: linear-gradient(90deg, #f59e0b 0%, #fbbf24 100%);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <header class="header">
+            <div class="logo">
+                <svg width="35" height="35" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Outer water drop -->
+                    <path d="M20 4C20 4 10 14 10 22C10 28.627 14.373 34 20 34C25.627 34 30 28.627 30 22C30 14 20 4 20 4Z" fill="rgba(255,255,255,0.3)" stroke="rgba(255,255,255,0.6)" stroke-width="1"/>
+                    
+                    <!-- Inner water drop -->
+                    <path d="M20 10C20 10 14 16 14 21C14 24.314 16.686 27 20 27C23.314 27 26 24.314 26 21C26 16 20 10 20 10Z" fill="rgba(96,165,250,0.8)"/>
+                    
+                    <!-- Plus sign -->
+                    <rect x="18.5" y="15" width="3" height="8" rx="1.5" fill="white"/>
+                    <rect x="15" y="18.5" width="8" height="3" rx="1.5" fill="white"/>
+                    
+                    <!-- Highlight effect -->
+                    <ellipse cx="17" cy="14" rx="2" ry="3" fill="rgba(255,255,255,0.4)" opacity="0.6"/>
+                </svg>
+            </div>
+            <h1 class="app-title">HYDRA+</h1>
+            <p class="subtitle">Smart Water Monitoring</p>
+        </header>
+
+        <div class="status-card">
+            <div class="connection-status">
+                <div class="status-dot"></div>
+                <span>Connected to Smart Bottle</span>
+            </div>
+
+            <div class="water-level-container">
+                <div class="bottle-visual">
+                    <div class="bottle-cap"></div>
+                    <div class="water-fill" id="waterFill"></div>
+                </div>
+                <h2 style="margin: 0; font-size: 20px;">750ml remaining</h2>
+                <p style="margin: 5px 0 0 0; opacity: 0.8; font-size: 14px;">of 1000ml capacity</p>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-value" id="purityValue">92%</div>
+                    <div class="metric-label">Water Purity</div>
+                    <div class="purity-bar">
+                        <div class="purity-fill" id="purityFill"></div>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">18°C</div>
+                    <div class="metric-label">Temperature</div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-secondary" onclick="calibrateBottle()">Calibrate</button>
+                <button class="btn btn-primary" onclick="recordDrink()">Record Drink</button>
+            </div>
+        </div>
+
+        <div class="status-card">
+            <h3 style="margin: 0 0 15px 0; font-size: 18px;">Recent Activity</h3>
+            <div class="activity-item">
+                <span>💧 Drank 250ml</span>
+                <span class="activity-time">2 min ago</span>
+            </div>
+            <div class="activity-item">
+                <span>🔄 Bottle refilled</span>
+                <span class="activity-time">1 hour ago</span>
+            </div>
+            <div class="activity-item">
+                <span>💧 Drank 180ml</span>
+                <span class="activity-time">3 hours ago</span>
+            </div>
+        </div>
+
+        <div class="daily-goal">
+            <h3 style="margin: 0 0 10px 0; font-size: 16px;">Daily Goal Progress</h3>
+            <div class="goal-progress">
+                <div class="goal-fill" id="goalFill"></div>
+            </div>
+            <p style="margin: 10px 0 0 0; font-size: 14px; opacity: 0.9;">1.7L of 2.5L target</p>
+        </div>
+    </main>
+
+    <script>
+        let currentWaterLevel = 750; // ml
+        let bottleCapacity = 1000; // ml
+        let dailyIntake = 1700; // ml
+        let dailyGoal = 2500; // ml
+
+        function updateWaterLevel() {
+            const percentage = (currentWaterLevel / bottleCapacity) * 100;
+            const waterFill = document.getElementById('waterFill');
+            waterFill.style.height = percentage + '%';
+        }
+
+        function recordDrink() {
+            const drinkAmount = Math.floor(Math.random() * 200) + 100; // Random 100-300ml
+            currentWaterLevel = Math.max(0, currentWaterLevel - drinkAmount);
+            dailyIntake += drinkAmount;
+            
+            updateWaterLevel();
+            updateDailyProgress();
+            
+            // Update the display
+            document.querySelector('.water-level-container h2').textContent = currentWaterLevel + 'ml remaining';
+            
+            // Add to recent activity
+            addActivity(`💧 Drank ${drinkAmount}ml`, 'Just now');
+            
+            // Simulate purity change
+            const newPurity = Math.max(85, Math.min(98, Math.floor(Math.random() * 10) + 88));
+            document.getElementById('purityValue').textContent = newPurity + '%';
+            document.getElementById('purityFill').style.width = newPurity + '%';
+        }
+
+        function calibrateBottle() {
+            // Simulate calibration
+            const calibrationSteps = ['Initializing...', 'Reading sensors...', 'Calibrating weight...', 'Complete!'];
+            let step = 0;
+            
+            const btn = event.target;
+            btn.disabled = true;
+            btn.textContent = calibrationSteps[0];
+            
+            const interval = setInterval(() => {
+                step++;
+                if (step < calibrationSteps.length) {
+                    btn.textContent = calibrationSteps[step];
+                } else {
+                    btn.textContent = 'Calibrate';
+                    btn.disabled = false;
+                    clearInterval(interval);
+                    addActivity('🔧 Bottle calibrated', 'Just now');
+                }
+            }, 1000);
+        }
+
+        function addActivity(activity, time) {
+            const activityContainer = document.querySelector('.status-card:nth-child(3)');
+            const newActivity = document.createElement('div');
+            newActivity.className = 'activity-item';
+            newActivity.innerHTML = `
+                <span>${activity}</span>
+                <span class="activity-time">${time}</span>
+            `;
+            
+            const firstActivity = activityContainer.querySelector('.activity-item');
+            if (firstActivity) {
+                activityContainer.insertBefore(newActivity, firstActivity);
+            }
+            
+            // Keep only last 3 activities
+            const activities = activityContainer.querySelectorAll('.activity-item');
+            if (activities.length > 3) {
+                activities[activities.length - 1].remove();
+            }
+        }
+
+        function updateDailyProgress() {
+            const percentage = Math.min(100, (dailyIntake / dailyGoal) * 100);
+            document.getElementById('goalFill').style.width = percentage + '%';
+            document.querySelector('.daily-goal p').textContent = 
+                `${(dailyIntake/1000).toFixed(1)}L of ${(dailyGoal/1000).toFixed(1)}L target`;
+        }
+
+        // Simulate real-time updates
+        setInterval(() => {
+            // Simulate small temperature fluctuations
+            const temp = Math.floor(Math.random() * 4) + 17; // 17-20°C
+            document.querySelector('.metric-card:nth-child(2) .metric-value').textContent = temp + '°C';
+        }, 30000);
+
+        // Initialize
+        updateWaterLevel();
+        updateDailyProgress();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98fc8791509dda3d',t:'MTc2MDY2OTg1Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
